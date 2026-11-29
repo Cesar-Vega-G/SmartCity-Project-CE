@@ -60,6 +60,19 @@ pip install -r requirements.txt
 python -m streamlit run dashboard/app.py
 ```
 
-Abre en `localhost:8501`. Necesita la carga completa: los 5 scripts del README (incluido `crear.py`, que crea las vistas) y `spark/indicadores.py` para las tablas `spark_kpi_*`.
+Abre en `localhost:8501`. Necesita la carga completa: los 5 scripts del README (incluido `crear.py`, que crea las vistas) y `spark/indicadores.py` para las tablas `spark_kpi_*`. El grafico 4 necesita `spark/horas_pico.py` (tablas `spark_horas_pico` y `spark_contaminacion_pico`).
+
+### Graficos, mapa y tabla (Luis)
+
+| Componente | Fuente | Que muestra |
+| --- | --- | --- |
+| 1. Serie temporal | PostgreSQL (`v_medicion_detalle`) | Promedio por hora, dia o semana de la variable elegida; una linea por distrito si se eligen 6 o menos |
+| 2. Comparativa por zonas | MongoDB (`lecturas`, aggregation) | Promedio de la variable elegida por distrito, con los datos crudos |
+| 3. Distribucion proporcional | PostgreSQL o MongoDB | Dona de sensores por tipo, lecturas por tipo o vehiculos por tipo |
+| 4. Resultado de Spark | Spark → PostgreSQL | Zonas donde mas sube (o menos baja) un contaminante en horas pico. Las horas pico las saca Spark de los datos de trafico (las 6 horas con mas vehiculos) |
+| Mapa | PostgreSQL + MongoDB | Sensores como puntos por tipo, o capa de calor pesada por las alertas del periodo |
+| Tabla de detalle | PostgreSQL o MongoDB | Mediciones, lecturas crudas o eventos, con busqueda por sensor, variable, rango de valores, tipo de evento y paginacion en la base |
+
+Con julio 2026, Spark marca como horas pico 12-15 h y 18-19 h. El NO2 baja en esas horas en casi todos los distritos porque a mediodia el sol lo convierte en O3; por eso el grafico deja elegir el contaminante.
 
 Cada quien trabaja en su archivo de `dashboard/secciones/` para no chocar: `indicadores.py` (Cesar), `graficos.py` y `detalle.py` (Luis), `consultas.py` (Sebastian). En `dashboard/conexiones.py` estan `pg_df`, `mongo`, `hdfs`, `correr_spark` y `origen` (la etiqueta de fuente que pide el enunciado debajo de cada grafico).
