@@ -11,7 +11,7 @@ Avance 1: PostgreSQL + MongoDB.
 
 ## Instalacion y carga inicial
 
-```
+```     
 copy .env.example .env
 docker compose up -d
 pip install -r requirements.txt
@@ -45,8 +45,8 @@ Consultar [estado y pendientes de Mongo](mongo/consultas/VERIFICACION.md) antes 
 
 ## Estructura
 
-| Carpeta | Contenido |
-| --- | --- |
+ Carpeta | Contenido |
+
 | `postgres/init` | DDL que crea las tablas (se ejecuta solo al levantar Docker) |
 | `postgres/consultas` | Consultas de PostgreSQL |
 | `postgres/vistas_funciones` | Vistas, vista materializada y funciones |

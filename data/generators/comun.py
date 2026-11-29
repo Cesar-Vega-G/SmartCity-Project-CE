@@ -54,6 +54,7 @@ TIPOS = {
     "medidor_energia": ("energia", ORG_ELEC),
 }
 
+
 # variable: (unidad, limite)
 VARIABLES = {
     "no2": ("ug/m3", 200),
@@ -72,6 +73,7 @@ VARIABLES = {
     "ocupacion_parking": ("%", 95),
     "consumo_kwh": ("kWh", 500),
 }
+
 
 # codigos de magnitud del ayuntamiento
 MAGNITUDES = {6: "co", 8: "no2", 9: "pm25", 10: "pm10", 14: "o3"}

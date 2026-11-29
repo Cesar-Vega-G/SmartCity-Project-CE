@@ -7,7 +7,7 @@ from pathlib import Path
 # Carpeta donde está este script.
 AQUI = Path(__file__).resolve().parent
 
-# La conexión a la base la define Cesar en data/generators/comun.py. Se agrega esa
+# La conexión a la base. Se agrega esa
 # carpeta a la lista donde Python busca módulos para poder importarla desde aquí,
 # igual que hacen los scripts de rendimiento.
 sys.path.insert(0, str(AQUI.parents[1] / "data" / "generators"))

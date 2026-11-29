@@ -9,11 +9,6 @@
 -- las alertas (ver el contrato de datos): si pasa el límite es advertencia y si
 -- pasa una vez y media el límite es crítica. Así las dos bases dicen lo mismo de
 -- un mismo valor.
--- Por qué así:
--- Está escrita en SQL simple porque es una sola expresión; no necesita variables
--- ni validaciones.
--- Es IMMUTABLE porque el resultado depende solo de los dos números que recibe y no
--- lee ninguna tabla. Eso le permite a Postgres optimizarla al usarla en consultas.
 -- Si la variable no tiene límite (vacío) devuelve sin límite en vez de normal,
 -- porque no hay contra qué comparar.
 CREATE OR REPLACE FUNCTION fn_nivel_alerta(p_valor NUMERIC, p_limite NUMERIC)
