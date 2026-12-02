@@ -73,6 +73,6 @@ Abre en `localhost:8501`. Necesita la carga completa: los 5 scripts del README (
 | Mapa | PostgreSQL + MongoDB | Sensores como puntos por tipo, o capa de calor pesada por las alertas del periodo |
 | Tabla de detalle | PostgreSQL o MongoDB | Mediciones, lecturas crudas o eventos, con busqueda por sensor, variable, rango de valores, tipo de evento y paginacion en la base |
 
-Con julio 2026, Spark marca como horas pico 12-15 h y 18-19 h. El NO2 baja en esas horas en casi todos los distritos porque a mediodia el sol lo convierte en O3; por eso el grafico deja elegir el contaminante.
+Con julio 2026, Spark marca como horas pico 12-15 h y 18-19 h. El NO2 baja en esas horas en casi todos los distritos segun los datos. Una posible explicacion es la quimica con la luz del sol, pero aqui no se demuestra.
 
 Cada quien trabaja en su archivo de `dashboard/secciones/` para no chocar: `indicadores.py` (Cesar), `graficos.py` y `detalle.py` (Luis), `consultas.py` (Sebastian). En `dashboard/conexiones.py` estan `pg_df`, `mongo`, `hdfs`, `correr_spark` y `origen` (la etiqueta de fuente que pide el enunciado debajo de cada grafico).

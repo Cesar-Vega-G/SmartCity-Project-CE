@@ -383,7 +383,7 @@ def c09_comparacion_anios(spark, f):
 
 
 def c10_reporte_consolidado(spark, f):
-    """Reporte consolidado por distrito con fila total de Madrid. No aplica el filtro de tipo."""
+    """Reporte consolidado por distrito con fila total de los distritos elegidos. No aplica el filtro de tipo."""
     df = lecturas(spark, f, tipos=False)
     medidas = [F.countDistinct("id_sensor").alias("sensores"), F.count("*").alias("lecturas"),
                F.round(F.avg(valor("no2")), 2).alias("no2"),
@@ -395,13 +395,13 @@ def c10_reporte_consolidado(spark, f):
                F.round(F.avg(valor("carga")), 2).alias("congestion_carga"),
                F.round(F.avg(valor("consumo_kwh")), 2).alias("consumo_kwh")]
     por_distrito = df.groupBy("distrito").agg(*medidas)
-    madrid = df.agg(*medidas).withColumn("distrito", F.lit("TOTAL MADRID"))
+    madrid = df.agg(*medidas).withColumn("distrito", F.lit("TOTAL SELECCION"))
 
     def contar(nombre, esquema, campo, extra=None):
         c = coleccion(spark, nombre, esquema, campo, f)
         aggs = [F.count("*").alias(nombre)] + ([extra] if extra is not None else [])
         uno = c.groupBy("distrito").agg(*aggs)
-        return uno.unionByName(c.agg(*aggs).withColumn("distrito", F.lit("TOTAL MADRID")))
+        return uno.unionByName(c.agg(*aggs).withColumn("distrito", F.lit("TOTAL SELECCION")))
 
     eventos = contar("eventos", ESQUEMA_EVENTO, "timestamp")
     alertas = contar("alertas", ESQUEMA_ALERTA, "timestamp",
@@ -411,14 +411,14 @@ def c10_reporte_consolidado(spark, f):
                .join(eventos, "distrito", "left").join(alertas, "distrito", "left")
                .join(incidentes, "distrito", "left")
                .fillna(0, ["eventos", "alertas", "alertas_criticas", "incidentes"]))
-    # limite anual de NO2 de la UE: 40 ug/m3
+    # referencia: 40 ug/m3 es un limite anual; aqui solo sirve para comparar zonas
     nivel = (F.when(F.col("no2").isNull(), "sin datos").when(F.col("no2") > 40, "alto")
              .when(F.col("no2") > 25, "medio").otherwise("bajo"))
-    columnas = ["distrito", "nivel_no2", "sensores", "lecturas", "no2", "pm25", "co2_estimado_ppm",
+    columnas = ["distrito", "referencia_no2", "sensores", "lecturas", "no2", "pm25", "co2_estimado_ppm",
                 "temperatura", "ruido_db", "intensidad_vehicular", "congestion_carga", "consumo_kwh",
                 "eventos", "alertas", "alertas_criticas", "incidentes"]
-    return (reporte.withColumn("nivel_no2", nivel).select(*columnas)
-            .orderBy(F.when(F.col("distrito") == "TOTAL MADRID", 1).otherwise(0), "distrito"))
+    return (reporte.withColumn("referencia_no2", nivel).select(*columnas)
+            .orderBy(F.when(F.col("distrito") == "TOTAL SELECCION", 1).otherwise(0), "distrito"))
 
 
 CONSULTAS = {

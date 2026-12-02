@@ -42,7 +42,7 @@ En todas se descartan los valores que la lectura marca como inválidos (`invalid
 | 7 | Detección de anomalías | Para cada sensor y variable se calcula su media y desviación en el periodo; una lectura es anómala si está a 3 desviaciones o más (z-score). Solo sensores con 30 lecturas o más | DataFrames, `stack`, ventanas |
 | 8 | Agrupamiento por categorías | Por categoría y tipo de sensor: sensores, lecturas, % inválidas, alertas y alertas críticas, con subtotales por categoría y total | Spark SQL, `GROUP BY ROLLUP`, `GROUPING`, join |
 | 9 | Comparación histórica entre años | Los meses del periodo elegido comparados en 2024, 2025 y 2026, con el cambio porcentual entre años | DataFrames, `pivot`, filtro por mes |
-| 10 | Reporte consolidado | Por distrito y total de Madrid: sensores, lecturas, contaminación, CO2 estimado, clima, ruido, tráfico, consumo, eventos, alertas e incidentes, con nivel de NO2 (más de 40 µg/m³, el límite anual de la UE, es alto) | DataFrames, unión, varios joins |
+| 10 | Reporte consolidado | Por distrito y total de los distritos elegidos: sensores, lecturas, contaminación, CO2 estimado, clima, ruido, tráfico, consumo, eventos, alertas e incidentes, con una referencia de NO2 (más de 40 µg/m³ es alto; es un límite anual, así que no indica incumplimiento en periodos cortos) | DataFrames, unión, varios joins |
 
 ## Qué filtros aplica cada una
 

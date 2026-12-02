@@ -204,8 +204,8 @@ def g4_resultado_spark(f, unidades):
         frase = ", ".join(f"**{r.distrito}** ({r.incremento_pct:+.1f} %)" for r in top.itertuples())
         st.markdown(f"Las {len(top)} zonas donde {var} mas sube (o menos baja) en horas pico frente al resto del dia: {frase}.")
         if top["incremento_pct"].max() < 0:
-            st.caption("En todas las zonas baja en horas pico. Con el NO2 pasa a mediodia: el sol lo transforma en O3, "
-                       "por eso conviene comparar con el O3.")
+            st.caption("En todas las zonas baja en horas pico. Estos datos no demuestran la causa; "
+                       "conviene compararlo con el O3.")
         df["grupo"] = ["Top 3" if i < TOP else "Resto" for i in range(len(df))]
         graf = (alt.Chart(df).mark_bar()
                 .encode(x=alt.X("incremento_pct:Q", title="Incremento en horas pico vs resto del dia (%)"),

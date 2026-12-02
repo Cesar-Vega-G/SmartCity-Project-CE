@@ -119,7 +119,10 @@ def a4_predictivo(spark, lect):
     entrena = diario.filter(F.col("dia") < "2026-08-01")
     prueba = diario.filter(F.col("dia") >= "2026-08-01")
     factor, a, b = ajustar(entrena)
-    validacion = predecir(prueba, factor, a, b)
+    # las predicciones de junio a agosto salen de este modelo, que no vio agosto
+    historia = (predecir(entrena, factor, a, b).withColumn("conjunto", F.lit("entrenamiento"))
+                .unionByName(predecir(prueba, factor, a, b).withColumn("conjunto", F.lit("validacion"))))
+    validacion = historia.filter(F.col("conjunto") == "validacion")
     error = validacion.agg(F.avg(F.abs(F.col("prediccion") - F.col("intensidad")) / F.col("intensidad"))).first()[0]
     print(f"error porcentual medio en agosto: {100 * error:.2f} %  (pendiente {b:.3f} veh/h por dia)")
 
@@ -128,9 +131,7 @@ def a4_predictivo(spark, lect):
     futuro = (spark.range(ultimo + 1, ultimo + 15).withColumnRenamed("id", "t")
               .withColumn("dia", F.date_add(F.lit(inicio), F.col("t").cast("int")))
               .withColumn("dow", F.dayofweek("dia")).withColumn("intensidad", F.lit(None).cast("double")))
-    serie = (predecir(validacion.select("dia", "t", "dow", "intensidad").unionByName(
-                 entrena.select("dia", "t", "dow", "intensidad")), factor, a, b)
-             .withColumn("conjunto", F.when(F.col("dia") < "2026-08-01", "entrenamiento").otherwise("validacion"))
+    serie = (historia
              .unionByName(predecir(futuro, factor, a, b).withColumn("conjunto", F.lit("prediccion")))
              .select("dia", "conjunto", F.round("intensidad", 1).alias("real"),
                      F.round("prediccion", 1).alias("prediccion"))
@@ -207,7 +208,7 @@ def a7_anomalias(spark, lect):
                   .withColumn("pct_anomalias", F.round(100 * F.col("anomalias") / F.col("lecturas"), 3))
                   .filter(F.col("anomalias") > 0)
                   .orderBy(F.desc("pct_anomalias"), F.desc("z_maximo")))
-    # dias con muchas anomalias a la vez: episodios de toda la ciudad, no fallas de un sensor
+    # dias con muchos sensores anomalos a la vez
     episodios = (z.filter(F.abs("z") >= 3).groupBy(F.to_date("fecha_hora").alias("dia"), "variable")
                  .agg(F.countDistinct("id_sensor").alias("sensores"), F.count("*").alias("anomalias"),
                       F.round(F.max("z"), 1).alias("z_maximo"))

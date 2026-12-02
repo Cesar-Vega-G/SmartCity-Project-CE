@@ -43,18 +43,18 @@ Correlación de Pearson entre promedios por distrito y hora, junio a agosto 2026
 | --- | --- | --- |
 | temperatura – O3 | 0,66 | moderada: más calor, más ozono |
 | intensidad – ruido | 0,33 | débil: más autos, más ruido |
-| temperatura – consumo eléctrico | 0,25 | débil: aire acondicionado |
+| temperatura – consumo eléctrico | 0,25 | débil |
 | intensidad – NO2 | −0,05 | casi nula |
 
-Lo esperable sería que el tráfico subiera el NO2. No pasa en estos datos, por dos razones: en verano el sol convierte el NO2 en O3 justo en las horas de más tráfico (12–15 h), y las estaciones de aire no están en las mismas calles que los aforos de tráfico, solo en el mismo distrito. Con 1 a 3 horas de retraso la correlación se vuelve un poco más negativa (−0,13 a las 3 horas), lo que apoya la explicación del sol y no un efecto del tráfico.
+Lo esperable sería que el tráfico subiera el NO2. No pasa en estos datos. Posibles explicaciones, no demostradas: la química del NO2 con la luz del sol, y que las estaciones de aire no están en las mismas calles que los aforos. Con 3 horas de retraso la correlación es −0,13. Una correlación no demuestra causa.
 
 ## 4. Predictivo: flujo vehicular
 
 Modelo: promedio diario de intensidad = tendencia lineal × efecto del día de la semana. El efecto de cada día es su promedio dividido entre el promedio general; la tendencia se ajusta con `regr_slope` sobre la serie sin ese efecto. Se entrenó con junio y julio y se validó con agosto.
 
-- Error porcentual medio en agosto: **18,25 %**. El modelo predice bien la forma de la semana (sábado y domingo bajan 20–30 %), pero no anticipa la caída de agosto por vacaciones, que no está en los meses de entrenamiento.
+- Error porcentual medio en agosto: **18,25 %**. Agosto no se usó para entrenar ese modelo. Las filas `entrenamiento` y `validacion` salen de él; las filas `prediccion` (septiembre) salen del modelo reentrenado. La caída de agosto podría deberse a las vacaciones.
 - Reentrenado con los 3 meses, la tendencia es de −1,6 veh/h por día (−12,5 % al mes) y predice unos 250 veh/h para los días laborables de la primera semana de septiembre.
-- Limitación: con solo 3 meses de verano el modelo no puede ver la vuelta de vacaciones. El 31 de agosto ya marca 317 veh/h, por encima de la predicción. Con un año completo se podría agregar un efecto por mes.
+- Limitación: con solo 3 meses de verano el modelo no puede aprender cambios de temporada. El 31 de agosto ya marca 317 veh/h, por encima de la predicción. Con un año completo se podría agregar un efecto por mes.
 
 ## 5. Espacial: zonas con mayor contaminación
 
@@ -70,7 +70,7 @@ El índice compara el NO2, PM10 y PM2.5 de cada distrito con el promedio de la c
 | 16 | Retiro | 72,8 | 16,0 | — | — | 1 |
 
 - El sur (Carabanchel, Villaverde, Villa de Vallecas) es lo más contaminado. Carabanchel es el dato más sólido porque mide los tres contaminantes.
-- Ningún promedio horario de NO2 pasó el límite de 200 µg/m³. El PM10 pasa su límite (50) entre el 2 % y el 6,5 % de las horas según el distrito.
+- Ningún valor horario de NO2 pasó el límite de alerta del proyecto (200 µg/m³). El PM10 pasa el suyo (50) entre el 2,7 % y el 6,5 % de las horas según el distrito. Son alertas del proyecto, no incumplimientos de una norma.
 - Limitación: 5 distritos no tienen estación de aire, y los que miden un solo contaminante (Villaverde, Centro, Retiro, Ciudad Lineal) tienen un índice menos confiable; la columna `contaminantes_en_indice` lo indica.
 
 ## 6. Movilidad: horas de mayor tráfico
@@ -87,8 +87,8 @@ El índice compara el NO2, PM10 y PM2.5 de cada distrito con el promedio de la c
 
 Una lectura es anómala si está a 3 desviaciones o más de lo normal **para ese sensor, esa variable y esa hora del día**. La primera versión comparaba contra la media general del sensor y marcaba como anómalas las horas pico normales del tráfico; comparar por hora del día lo corrige.
 
-- Sensores con más anomalías: S-00256 (velocidad, Ciudad Lineal, 4,1 % de sus lecturas), S-00247 (Moratalaz, anómalo en carga, ocupación, velocidad e intensidad a la vez, lo que apunta a una falla del aforo) y S-00127 (ocupación, Arganzuela, con z de hasta 13). El 84 % de las combinaciones de sensor y variable con anomalías son de tráfico.
-- Episodios de ciudad (5 o más sensores anómalos el mismo día): el 20 de julio de 2026 marcan intensidad anómala 167 de los 208 aforos de tráfico a la vez, que es un evento de la ciudad o un problema en la fuente de datos, no una falla de un sensor. En el aire, los días de más anomalías de NO2 son de invierno (15 de enero de 2025, 18 de diciembre de 2024), con las 23–24 estaciones a la vez: episodios de contaminación por inversión térmica.
+- Sensores con más anomalías: S-00256 (velocidad, Ciudad Lineal, 4,1 % de sus lecturas), S-00247 (Moratalaz, anómalo en carga, ocupación, velocidad e intensidad a la vez, conviene revisarlo; los datos no prueban una falla) y S-00127 (ocupación, Arganzuela, con z de hasta 13). El 84 % de las combinaciones de sensor y variable con anomalías son de tráfico.
+- Episodios de ciudad (5 o más sensores anómalos el mismo día): el 20 de julio de 2026 marcan intensidad anómala 167 de los 208 aforos de tráfico a la vez, lo que puede ser un evento de la ciudad o un problema en la fuente. En el aire, los días de más anomalías de NO2 son de invierno (15 de enero de 2025, 18 de diciembre de 2024), con las 23–24 estaciones a la vez. La causa no se puede saber con estos datos.
 - Saber si es un sensor o toda la ciudad es lo que permite decidir entre mandar a revisar un sensor o emitir una alerta.
 
 ## 8. Comparación: almendra central contra periferia
@@ -105,7 +105,7 @@ Almendra central = los 7 distritos dentro de la M-30 (Centro, Arganzuela, Retiro
 | PM2.5 (µg/m³) | 2026 | 9,2 | 9,4 | −2,8 % |
 | Ruido (dB) | 2026 | 54,2 | 54,1 | 0,0 % |
 
-- El centro tiene un 31 % más de tráfico y más congestión, pero casi la misma contaminación que la periferia. En 2024 el PM2.5 del centro era 16,5 % más alto, y en 2025 y 2026 ya no; coincide con la zona de bajas emisiones de Madrid, aunque con estos datos no se puede afirmar la causa.
+- El centro tiene un 31 % más de tráfico y más congestión, pero casi la misma contaminación que la periferia. En 2024 el PM2.5 del centro era 16,5 % más alto, y en 2025 y 2026 ya no. Con estos datos no se puede saber la causa.
 - Junto con el análisis 5, esto muestra que la contaminación no sigue al tráfico de cada zona: el sur, con menos tráfico, está más contaminado que el centro.
 
 ## Limitaciones generales
